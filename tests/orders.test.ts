@@ -5,11 +5,6 @@ import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { api, internal } from "../convex/_generated/api";
 import schema from "../convex/schema";
 
-const sent = vi.hoisted(() => [] as { to: { address: string }; html: string }[]);
-vi.mock("nodemailer", () => ({
-  default: { createTransport: () => ({ sendMail: async (mail: (typeof sent)[number]) => void sent.push(mail) }) },
-}));
-
 const modules = import.meta.glob("../convex/**/*.*s");
 const buyer = {
   customer: { name: "<a href='https://bad.example'>Win</a>", email: "Buyer@Example.com", phone: "1" },
@@ -23,16 +18,8 @@ async function shop() {
   return { t, id: product._id };
 }
 
-beforeEach(() => {
-  vi.useFakeTimers();
-  vi.stubEnv("EMAIL_USER", "shop@example.com");
-  vi.stubEnv("EMAIL_PASS", "secret");
-  sent.length = 0;
-});
-afterEach(() => {
-  vi.useRealTimers();
-  vi.unstubAllEnvs();
-});
+beforeEach(() => void vi.useFakeTimers());
+afterEach(() => void vi.useRealTimers());
 
 test("only product lookups and createOrder are open to the public", async () => {
   const files = Object.entries(modules).filter(([path]) => !path.includes("_generated"));
@@ -79,16 +66,6 @@ test.each(["a@b.co, c@d.co", "a@b.co\nBcc: c@d.co", "Me <a@b.co>", "nope"])("the
   await expect(t.mutation(api.orders.createOrder, order)).rejects.toThrow("valid email");
 });
 
-test("the buyer gets one email, with none of their own text in it", async () => {
-  const { t, id } = await shop();
-  await t.mutation(api.orders.createOrder, { ...buyer, items: [{ id, quantity: 1 }] });
-  await t.finishAllScheduledFunctions(vi.runAllTimers);
-  expect(sent).toHaveLength(1);
-  expect(sent[0].to.address).toBe("buyer@example.com");
-  expect(sent[0].html).toContain("ZX9 Speaker");
-  expect(sent[0].html).not.toContain("bad.example");
-});
-
 test("one address can order three times an hour", async () => {
   const { t, id } = await shop();
   const order = { ...buyer, items: [{ id, quantity: 1 }] };
@@ -96,17 +73,4 @@ test("one address can order three times an hour", async () => {
   await expect(t.mutation(api.orders.createOrder, order)).rejects.toThrow("Too many orders");
   vi.advanceTimersByTime(61 * 60 * 1000);
   await t.mutation(api.orders.createOrder, order);
-  await t.finishAllScheduledFunctions(vi.runAllTimers); // or their emails land in the next test
-});
-
-test("a flood of orders sends 30 emails at most", async () => {
-  const { t, id } = await shop();
-  for (let i = 0; i < 35; i++)
-    await t.mutation(api.orders.createOrder, {
-      ...buyer,
-      customer: { ...buyer.customer, email: `b${i}@example.com` },
-      items: [{ id, quantity: 1 }],
-    });
-  await t.finishAllScheduledFunctions(vi.runAllTimers);
-  expect(sent).toHaveLength(30);
 });

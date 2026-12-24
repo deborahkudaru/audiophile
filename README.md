@@ -88,13 +88,6 @@ Create a `.env.local` file in the root directory:
 NEXT_PUBLIC_CONVEX_URL=your_convex_deployment_url
 ```
 
-The order emails are sent by Convex, so their settings live there, not in `.env.local` or Vercel:
-
-```bash
-npx convex env set EMAIL_USER you@gmail.com
-npx convex env set EMAIL_PASS   # a Gmail app password; paste it when asked
-```
-
 4. **Set up Convex:**
 
 ```bash
@@ -190,7 +183,7 @@ The application will be available at `http://localhost:3000`.
 - `npm run dev` - Start development server
 - `npm run build` - Build production application
 - `npm run start` - Start production server
-- `npm test` - Check the order rules: prices, limits, emails and who can call what
+- `npm test` - Check the order rules: prices, limits and who can call what
 - `npx convex dev` - Start Convex development mode
 - `npx convex deploy` - Deploy Convex functions
 

@@ -54,7 +54,7 @@ export default function OrderConfirmation({
           FOR YOUR ORDER
         </h2>
         <p className="text-[15px] text-gray-600 mb-2">
-          You will receive an email confirmation shortly.
+          We&apos;ve received your order.
         </p>
         <p className="text-transparent">{orderId}</p>
 

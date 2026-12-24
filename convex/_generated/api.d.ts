@@ -8,7 +8,6 @@
  * @module
  */
 
-import type * as email from "../email.js";
 import type * as orders from "../orders.js";
 import type * as pricing from "../pricing.js";
 import type * as products from "../products.js";
@@ -20,7 +19,6 @@ import type {
 } from "convex/server";
 
 declare const fullApi: ApiFromModules<{
-  email: typeof email;
   orders: typeof orders;
   pricing: typeof pricing;
   products: typeof products;

@@ -1,11 +1,9 @@
 import { ConvexError, v } from "convex/values";
-import { internal } from "./_generated/api";
 import { internalMutation, internalQuery, mutation } from "./_generated/server";
 import { totalsFor } from "./pricing";
 
 const HOUR = 60 * 60 * 1000;
 const ORDERS_PER_EMAIL_PER_HOUR = 3;
-const EMAILS_PER_HOUR = 30;
 const MOST_OF_ONE_ITEM = 99;
 const MOST_ITEMS = 20;
 const LONGEST_FIELD = 200;
@@ -61,10 +59,6 @@ export const createOrder = mutation({
       .take(ORDERS_PER_EMAIL_PER_HOUR);
     if (sameEmail.length === ORDERS_PER_EMAIL_PER_HOUR)
       throw new ConvexError("Too many orders for this email. Try again in an hour");
-    const recent = await ctx.db
-      .query("orders")
-      .withIndex("by_creation_time", (q) => q.gt("_creationTime", since))
-      .take(EMAILS_PER_HOUR);
 
     const totals = totalsFor(items);
     const orderId = await ctx.db.insert("orders", {
@@ -75,9 +69,6 @@ export const createOrder = mutation({
       status: "pending",
       createdAt: new Date().toISOString(),
     });
-    // A flood of orders must not become a flood of emails; the orders themselves still count
-    if (recent.length < EMAILS_PER_HOUR)
-      await ctx.scheduler.runAfter(0, internal.email.sendConfirmation, { orderId });
     return { orderId, totals };
   },
 });
