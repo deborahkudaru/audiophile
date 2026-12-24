@@ -1,7 +1,8 @@
-import { mutation, query } from "./_generated/server";
+import { internalMutation, query } from "./_generated/server";
 import { v } from "convex/values";
 
-export const seedAllProducts = mutation({
+// Internal: run it with `npx convex run products:seedAllProducts`, never from a browser
+export const seedAllProducts = internalMutation({
   args: {},
   handler: async (ctx) => {
     // Check if products already exist
@@ -139,7 +140,7 @@ export const seedAllProducts = mutation({
 });
 
 // Helper mutation to clear all products (use with caution!)
-export const clearAllProducts = mutation({
+export const clearAllProducts = internalMutation({
   args: {},
   handler: async (ctx) => {
     const products = await ctx.db.query("products").collect();

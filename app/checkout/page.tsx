@@ -4,7 +4,11 @@ import { useState } from "react";
 import Image from "next/image";
 import { useCart } from "@/context/CartContext";
 import { useMutation } from "convex/react";
+import { ConvexError } from "convex/values";
+import toast from "react-hot-toast";
 import { api } from "@/convex/_generated/api";
+import type { Id } from "@/convex/_generated/dataModel";
+import { totalsFor } from "@/convex/pricing";
 import { useRouter } from "next/navigation";
 import OrderConfirmation from "../../components/ThankYou";
 
@@ -23,7 +27,7 @@ type FormFields = {
 
 export default function Checkout() {
   const router = useRouter();
-  const { cart, subtotal } = useCart();
+  const { cart } = useCart();
   const createOrder = useMutation(api.orders.createOrder);
 
   const [form, setForm] = useState<FormFields>({
@@ -44,11 +48,12 @@ export default function Checkout() {
   >({});
   const [loading, setLoading] = useState(false);
   const [showThankYou, setShowThankYou] = useState(false);
-  const [currentOrderId, setCurrentOrderId] = useState<string | null>(null);
+  const [order, setOrder] = useState<{
+    orderId: string;
+    totals: ReturnType<typeof totalsFor>;
+  } | null>(null);
 
-  const shipping = 50;
-  const tax = Math.round(subtotal * 0.2);
-  const grandTotal = subtotal + shipping + tax;
+  const { subtotal, shipping, tax, grandTotal } = totalsFor(cart);
 
   const validate = (): boolean => {
     const e: Partial<Record<keyof FormFields, string>> = {};
@@ -84,7 +89,7 @@ export default function Checkout() {
     setLoading(true);
 
     try {
-      const newOrderId = await createOrder({
+      const placed = await createOrder({
         customer: {
           name: form.name,
           email: form.email,
@@ -97,42 +102,19 @@ export default function Checkout() {
           zip: form.zip,
         },
         items: cart.map((item) => ({
-          id: item.id,
-          name: item.name,
-          price: item.price,
+          id: item.id as Id<"products">,
           quantity: item.quantity,
-          image: item.image || "",
         })),
-        totals: {
-          subtotal,
-          shipping,
-          tax,
-          grandTotal,
-        },
       });
-
-      await fetch("/api/send-email", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          orderId: newOrderId,
-          customer: {
-            name: form.name,
-            email: form.email,
-          },
-          items: cart,
-          totals: {
-            subtotal,
-            shipping,
-            tax,
-            grandTotal,
-          },
-        }),
-      });
-      setCurrentOrderId(newOrderId);
+      setOrder(placed);
       setShowThankYou(true);
     } catch (err) {
       console.error("Checkout error:", err);
+      toast.error(
+        err instanceof ConvexError
+          ? String(err.data)
+          : "Your order didn't go through. Please try again."
+      );
     } finally {
       setLoading(false);
     }
@@ -152,16 +134,11 @@ export default function Checkout() {
           Go back
         </button>
 
-        {showThankYou && currentOrderId ? (
+        {showThankYou && order ? (
           <OrderConfirmation
-            orderId={currentOrderId}
+            orderId={order.orderId}
             items={cart}
-            totals={{
-              subtotal,
-              shipping,
-              tax,
-              grandTotal,
-            }}
+            totals={order.totals}
           />
         ) : (
           <div className="grid lg:grid-cols-3 grid-cols-1 gap-8">

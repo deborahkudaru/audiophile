@@ -13,7 +13,7 @@ A modern, responsive e-commerce website for high-end audio equipment built with 
 
 ## Tech Stack
 
-- **Frontend**: Next.js 14, TypeScript, Tailwind CSS
+- **Frontend**: Next.js 16, TypeScript, Tailwind CSS
 - **Backend**: Convex (Database & Serverless Functions)
 - **State Management**: React Context API
 - **Animations**: Framer Motion
@@ -86,6 +86,13 @@ Create a `.env.local` file in the root directory:
 
 ```env
 NEXT_PUBLIC_CONVEX_URL=your_convex_deployment_url
+```
+
+The order emails are sent by Convex, so their settings live there, not in `.env.local` or Vercel:
+
+```bash
+npx convex env set EMAIL_USER you@gmail.com
+npx convex env set EMAIL_PASS   # a Gmail app password; paste it when asked
 ```
 
 4. **Set up Convex:**
@@ -183,6 +190,7 @@ The application will be available at `http://localhost:3000`.
 - `npm run dev` - Start development server
 - `npm run build` - Build production application
 - `npm run start` - Start production server
+- `npm test` - Check the order rules: prices, limits, emails and who can call what
 - `npx convex dev` - Start Convex development mode
 - `npx convex deploy` - Deploy Convex functions
 
