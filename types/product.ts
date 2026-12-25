@@ -3,7 +3,7 @@ export interface Product {
   _creationTime?: number;
   name: string;
   slug: string;
-  category: "headphones" | "earphones" | "speakers";
+  category: string;
   description: string;
   price: number;
   isNew: boolean;

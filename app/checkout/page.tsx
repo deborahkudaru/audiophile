@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Image from "next/image";
-import { useCart } from "@/context/CartContext";
+import { useCart, type CartItem } from "@/context/CartContext";
 import { useMutation } from "convex/react";
 import { ConvexError } from "convex/values";
 import toast from "react-hot-toast";
@@ -27,7 +27,7 @@ type FormFields = {
 
 export default function Checkout() {
   const router = useRouter();
-  const { cart } = useCart();
+  const { cart, ready, clearCart } = useCart();
   const createOrder = useMutation(api.orders.createOrder);
 
   const [form, setForm] = useState<FormFields>({
@@ -50,6 +50,7 @@ export default function Checkout() {
   const [showThankYou, setShowThankYou] = useState(false);
   const [order, setOrder] = useState<{
     orderId: string;
+    items: CartItem[];
     totals: ReturnType<typeof totalsFor>;
   } | null>(null);
 
@@ -106,8 +107,9 @@ export default function Checkout() {
           quantity: item.quantity,
         })),
       });
-      setOrder(placed);
+      setOrder({ ...placed, items: cart });
       setShowThankYou(true);
+      clearCart();
     } catch (err) {
       console.error("Checkout error:", err);
       toast.error(
@@ -137,7 +139,7 @@ export default function Checkout() {
         {showThankYou && order ? (
           <OrderConfirmation
             orderId={order.orderId}
-            items={cart}
+            items={order.items}
             totals={order.totals}
           />
         ) : (
@@ -522,7 +524,7 @@ export default function Checkout() {
 
                 {cart.length === 0 ? (
                   <p className="text-gray-600 text-center py-8">
-                    Your cart is empty
+                    {ready ? "Your cart is empty" : "Loading your cart..."}
                   </p>
                 ) : (
                   <>

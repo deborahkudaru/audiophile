@@ -18,14 +18,11 @@ interface OrderConfirmationProps {
   };
 }
 
-import { useCart } from "@/context/CartContext";
-
 export default function OrderConfirmation({
   orderId,
   items,
   totals,
 }: OrderConfirmationProps) {
-  const { clearCart } = useCart();
   return (
     <div className="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
       <div className="bg-white rounded-lg max-w-lg w-full p-12">
@@ -109,7 +106,6 @@ export default function OrderConfirmation({
 
         <Link
           href="/"
-          onClick={clearCart}
           className="bg-primary text-white w-full py-4 text-center block font-bold text-[13px] tracking-wider hover:bg-primary-light transition"
         >
           BACK TO HOME

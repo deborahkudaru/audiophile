@@ -43,6 +43,7 @@ export default function CartModal({ onClose }: CartModalProps) {
                 onClick={() => {
                   clearCart();
                   toast.dismiss(t.id);
+                  toast.success("Cart cleared!", { icon: "🛒", duration: 2000 });
                 }}
                 className="px-6 py-2.5 bg-primary text-white rounded font-bold text-xs tracking-wider hover:bg-opacity-90 transition"
               >

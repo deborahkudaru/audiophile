@@ -66,6 +66,7 @@ export default function About() {
           src={"/images/image-two.png"}
           alt="About Image"
           fill
+          sizes="(min-width: 1024px) 75vw, 150vw"
           className="object-cover scale-150 object-left"
         />
       </motion.div>

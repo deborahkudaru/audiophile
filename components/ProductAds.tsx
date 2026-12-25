@@ -95,6 +95,7 @@ export default function ProductAds() {
             src="/images/image-zero.png"
             alt="ZX7 Speaker"
             fill
+            sizes="100vw"
             className="object-cover"
           />
         </div>
@@ -138,6 +139,7 @@ export default function ProductAds() {
             src={"/images/image-one.png"}
             alt="YX1 Earphones"
             fill
+            sizes="(min-width: 768px) 50vw, 100vw"
             className="object-cover"
           />
         </motion.div>
